@@ -104,13 +104,15 @@ __Iniciar o Servidor Embutido:__
 
 Na raiz do projeto, execute:
 
-__Bash__
+```bash
 php -S localhost:8080
+```
+
 Acesse a aplicação pelo navegador em http://localhost:8080.
 
 __Executando os Testes__
 
 Para executar os testes automatizados de segurança em uploads (validação de MIME type), utilize o comando especificando limite temporário de memória:
 
- ```bash
+```bash
 php -d memory_limit=512M tests/upload_security_test.php
