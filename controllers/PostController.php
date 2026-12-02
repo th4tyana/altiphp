@@ -205,7 +205,7 @@ class PostController
         $postId = (int)($_GET['id'] ?? 0);
         $post   = $this->postDAO->findById($postId);
 
-        if ($post && $this->canModifyPost($post)) {
+        if ($post && $this->canDeletePost($post)) {
             $this->postDAO->delete($postId);
             $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Publicação removida.'];
         } else {
@@ -280,6 +280,22 @@ class PostController
         $uid  = (int) ($_SESSION['user_id']   ?? 0);
         $type = $_SESSION['user_type'] ?? '';
         return ($post['user_id'] == $uid) && ($type === 'institution');
+    }
+
+    /**
+     * Exclusão: o autor (aluno ou instituição) pode remover a própria publicação;
+     * instituições também podem moderar (remover) publicações de terceiros.
+     */
+    private function canDeletePost(array $post): bool
+    {
+        $uid  = (int) ($_SESSION['user_id'] ?? 0);
+        $type = $_SESSION['user_type'] ?? '';
+
+        if ($uid <= 0) {
+            return false;
+        }
+
+        return ((int) $post['user_id'] === $uid) || ($type === 'institution');
     }
 
     private function hydratePostsWithComments(array $posts, int $viewerId = 0): array
